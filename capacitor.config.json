@@ -1,0 +1,9 @@
+{
+  "appId": "com.wordslice.falltower",
+  "appName": "Word Slice",
+  "webDir": "www",
+  "backgroundColor": "#FFFFFF",
+  "android": {
+    "allowMixedContent": false
+  }
+}

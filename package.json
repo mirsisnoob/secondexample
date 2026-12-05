@@ -1,0 +1,19 @@
+{
+  "name": "word-slice",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Word Slice - falling tower game (Android app via Capacitor)",
+  "scripts": {
+    "add:android": "npx cap add android",
+    "prepare:android": "bash scripts/prepare-android.sh",
+    "sync": "npx cap sync android",
+    "build:apk": "cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0"
+  }
+}

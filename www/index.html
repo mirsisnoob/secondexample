@@ -1,0 +1,2437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Word Slice" />
+  <title>Word Slice — Falling Tower 9:16</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="tw.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    input {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    html, body {
+      overscroll-behavior: none;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #FFFFFF;
+      color: #111111;
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 9:16 Vertical Phone Frame */
+    #phone-stage {
+      position: relative;
+      width: min(420px, 100vw, calc(100dvh * 9 / 16));
+      height: min(746px, 100dvh, calc(100vw * 16 / 9));
+      background-color: #FFFFFF;
+      border: 1.5px solid #E5E5E5;
+      border-radius: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.04);
+    }
+
+    @media (max-width: 480px) {
+      #phone-stage {
+        width: 100vw;
+        height: 100dvh;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+
+    :fullscreen #phone-stage,
+    :-webkit-full-screen #phone-stage,
+    body.pseudo-fullscreen #phone-stage {
+      width: min(100vw, calc(100dvh * 9 / 16));
+      height: 100dvh;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    .font-display {
+      font-family: 'Space Grotesk', 'Trebuchet MS', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 9:16 Vertical Phone Container -->
+  <div id="phone-stage">
+
+    <!-- =================================================================== -->
+    <!-- SCREEN 1: MINIMALIST MENU + NICKNAME + COLLECTIONS                  -->
+    <!-- =================================================================== -->
+    <section id="menu-screen" class="absolute inset-0 z-30 bg-white flex flex-col justify-between px-6 py-6 overflow-y-auto no-scrollbar">
+      <div>
+        <!-- Top Controls: Player Nickname Badge & Audio/Fullscreen -->
+        <div class="flex items-center justify-between mb-5">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 text-[10px] font-bold tracking-widest uppercase border-[1.5px] border-[#111111] rounded-full bg-[#FAFAFA]">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#111111] animate-pulse"></span>
+            <span id="menu-nickname-badge">@PLAYER</span>
+          </span>
+
+          <div class="flex items-center gap-1.5">
+            <!-- Unlocked Vocabulary Book Button -->
+            <button id="open-vocab-btn" title="Unlocked Vocabulary" class="h-8 px-2.5 rounded-full border-[1.5px] border-[#111111] bg-white text-[#111111] hover:bg-[#111111] hover:text-white font-display text-[10px] font-bold tracking-wider uppercase flex items-center gap-1 transition-colors cursor-pointer">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+              </svg>
+              <span id="menu-vocab-count">0/250</span>
+            </button>
+
+            <!-- BGM + SFX vs SFX ONLY Toggle -->
+            <button id="menu-music-toggle" title="Toggle Background Music" class="music-mode-btn h-8 px-2.5 rounded-full border-[1.5px] border-[#111111] bg-[#111111] text-white font-display text-[10px] font-bold tracking-wider uppercase flex items-center gap-1 transition-colors cursor-pointer">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18V5l12-2v13"></path>
+                <circle cx="6" cy="18" r="3"></circle>
+                <circle cx="18" cy="16" r="3"></circle>
+              </svg>
+              <span class="music-mode-label">BGM + SFX</span>
+            </button>
+
+            <!-- Fullscreen -->
+            <button class="fullscreen-toggle-btn w-8 h-8 rounded-full border-[1.5px] border-[#111111] bg-white flex items-center justify-center hover:bg-[#111111] hover:text-white transition-colors cursor-pointer" title="Toggle Fullscreen">
+              <svg class="fs-enter-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <polyline points="9 21 3 21 3 15"></polyline>
+                <line x1="21" y1="3" x2="14" y2="10"></line>
+                <line x1="3" y1="21" x2="10" y2="14"></line>
+              </svg>
+              <svg class="fs-exit-icon hidden" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="4 14 10 14 10 20"></polyline>
+                <polyline points="20 10 14 10 14 4"></polyline>
+                <line x1="14" y1="10" x2="21" y2="3"></line>
+                <line x1="3" y1="21" x2="10" y2="14"></line>
+              </svg>
+            </button>
+
+            <!-- Sound Mute -->
+            <button id="menu-sound-toggle" title="Mute / Unmute All" class="w-8 h-8 rounded-full border-[1.5px] border-[#111111] bg-white flex items-center justify-center hover:bg-[#111111] hover:text-white transition-colors cursor-pointer">
+              <svg class="sound-on-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              </svg>
+              <svg class="sound-off-icon hidden" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <line x1="23" y1="9" x2="17" y2="15"></line>
+                <line x1="17" y1="9" x2="23" y2="15"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Minimalist Hero Title + Decorative 3D Cube Slice Icon -->
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h1 class="font-display text-3xl font-bold tracking-tight text-[#111111] leading-none">
+              Word Slice
+            </h1>
+            <p class="text-[11px] text-[#666666] mt-1.5">
+              Fast-paced tactile reflex slicing · 10 words
+            </p>
+          </div>
+          <!-- Clean Minimalist Sliced Cube Emblem -->
+          <div class="w-10 h-10 rounded-2xl border-[1.6px] border-[#111111] bg-[#FAFAFA] flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+              <line x1="3.27" y1="6.96" x2="12" y2="12.01"></line>
+              <line x1="12" y1="12.01" x2="20.73" y2="6.96"></line>
+              <line x1="12" y1="22.08" x2="12" y2="12"></line>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Player Nickname Input + Mode Switcher -->
+        <div class="grid grid-cols-5 gap-2 mb-4">
+          <div class="col-span-3">
+            <label for="nickname-input" class="block text-[9px] font-bold tracking-widest uppercase text-[#888888] mb-1">
+              PLAYER HANDLE
+            </label>
+            <div class="relative flex items-center">
+              <span class="absolute left-3 font-display text-xs font-bold text-[#111111]">@</span>
+              <input
+                id="nickname-input"
+                type="text"
+                maxlength="14"
+                placeholder="Nickname..."
+                autocomplete="off"
+                class="w-full pl-7 pr-3 py-2 rounded-xl border-[1.5px] border-[#111111] bg-[#FAFAFA] focus:bg-white font-display text-xs font-bold tracking-wide text-[#111111] placeholder:text-[#AAAAAA] placeholder:font-sans placeholder:font-normal focus:outline-none transition-colors"
+              />
+            </div>
+          </div>
+
+          <div class="col-span-2">
+            <span class="block text-[9px] font-bold tracking-widest uppercase text-[#888888] mb-1">
+              GAME MODE
+            </span>
+            <div class="grid grid-cols-2 p-0.5 rounded-xl border-[1.5px] border-[#111111] bg-[#FAFAFA] h-[34px]">
+              <button type="button" data-mode="normal" class="mode-btn rounded-lg bg-[#111111] text-white font-display text-[10px] font-bold tracking-wider uppercase transition-all cursor-pointer">
+                NORMAL
+              </button>
+              <button type="button" data-mode="hard" class="mode-btn rounded-lg bg-transparent text-[#111111] font-display text-[10px] font-bold tracking-wider uppercase transition-all cursor-pointer">
+                HARD
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Category Cards -->
+        <div class="text-[9px] font-bold tracking-widest uppercase text-[#888888] mb-2">
+          CHOOSE COLLECTION (10 TOPICS · 250 WORDS)
+        </div>
+        <div id="category-list" class="flex flex-col gap-2 max-h-[275px] overflow-y-auto no-scrollbar pr-0.5"></div>
+      </div>
+
+      <!-- Play Button -->
+      <div class="pt-3">
+        <button id="start-game-btn" class="w-full py-3.5 bg-[#111111] text-white font-display text-xs font-bold tracking-widest uppercase rounded-full shadow-[0_8px_20px_rgba(17,17,17,0.16)] hover:scale-[1.015] active:scale-[0.985] transition-all cursor-pointer flex items-center justify-center gap-2">
+          <span id="start-btn-label">PLAY NORMAL MODE</span>
+          <span>⚡</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SCREEN 1B: UNLOCKED VOCABULARY & PROGRESS GLOSSARY                  -->
+    <!-- =================================================================== -->
+    <section id="vocab-screen" class="hidden absolute inset-0 z-30 bg-white flex flex-col justify-between px-6 py-6 overflow-hidden">
+      <div class="flex flex-col min-h-0 flex-1">
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-4 shrink-0">
+          <div class="flex items-center gap-2.5">
+            <button id="close-vocab-btn" title="Back to Menu" class="w-8 h-8 rounded-full border-[1.5px] border-[#111111] bg-white flex items-center justify-center hover:bg-[#111111] hover:text-white transition-colors cursor-pointer">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+            </button>
+            <div>
+              <h2 class="font-display text-lg font-bold tracking-tight text-[#111111] leading-none">
+                Word Glossary
+              </h2>
+              <p class="text-[10px] text-[#666666] mt-1">
+                Unlocked words & Spanish meanings
+              </p>
+            </div>
+          </div>
+
+          <span id="vocab-percent-badge" class="px-2.5 py-1 rounded-full bg-[#111111] text-white font-display text-[10px] font-bold tracking-wider">
+            0%
+          </span>
+        </div>
+
+        <!-- Progress Summary Card (Unlocked vs Remaining) -->
+        <div class="p-3 rounded-2xl border-[1.5px] border-[#111111] bg-[#FAFAFA] mb-3 shrink-0">
+          <div class="flex items-center justify-between text-[11px] font-bold mb-1.5">
+            <span class="text-[#111111]">
+              Desbloqueadas: <span id="vocab-unlocked-num" class="font-display">0</span> / <span id="vocab-total-num" class="font-display">250</span>
+            </span>
+            <span class="text-[#666666]">
+              Faltan: <span id="vocab-remaining-num" class="font-display text-[#111111]">250</span>
+            </span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-[#E5E5E5] overflow-hidden">
+            <div id="vocab-progress-bar" class="h-full bg-[#111111] rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Search & Collection Filter -->
+        <div class="grid grid-cols-5 gap-2 mb-3 shrink-0">
+          <div class="col-span-3">
+            <input
+              id="vocab-search-input"
+              type="text"
+              placeholder="Buscar palabra..."
+              autocomplete="off"
+              class="w-full px-3 py-1.5 rounded-xl border-[1.5px] border-[#111111] bg-[#FAFAFA] focus:bg-white text-xs text-[#111111] placeholder:text-[#999999] focus:outline-none"
+            />
+          </div>
+          <div class="col-span-2">
+            <select
+              id="vocab-category-filter"
+              class="w-full px-2.5 py-1.5 rounded-xl border-[1.5px] border-[#111111] bg-[#FAFAFA] font-display text-[10px] font-bold text-[#111111] focus:outline-none cursor-pointer"
+            >
+              <option value="all">ALL TOPICS</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Word List Container -->
+        <div id="vocab-list-container" class="flex-1 overflow-y-auto no-scrollbar flex flex-col gap-1.5 pr-0.5"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SCREEN 2: SLEEK WORD SLICE REFLEX & SPEED GAMEPLAY                  -->
+    <!-- =================================================================== -->
+    <header class="relative z-10 px-4 pt-3.5 pb-1.5 flex items-center justify-between bg-white">
+      <!-- Back & Collection Info -->
+      <div class="flex items-center gap-2 min-w-0">
+        <button id="back-to-menu-btn" title="Collections" class="w-8 h-8 shrink-0 rounded-full border-[1.5px] border-[#111111] bg-white flex items-center justify-center hover:bg-[#111111] hover:text-white transition-colors cursor-pointer">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+        </button>
+        <div class="min-w-0">
+          <div id="hud-cat-title" class="font-display text-xs font-bold tracking-tight text-[#111111] truncate">
+            Midnight Mysteries
+          </div>
+          <div class="flex items-center gap-1.5 text-[10px] font-bold tracking-wider uppercase text-[#777777]">
+            <span id="hud-word-progress" class="text-[#111111]">1/10</span>
+            <span>·</span>
+            <span id="hud-mode-tag" class="text-[#111111]">NORMAL</span>
+            <span>·</span>
+            <span id="hud-speed-badge" class="font-mono text-[#111111]">1.4x</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Controls: Streak Pill + Lives + Music Mode + Mute -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- Streak Badge -->
+        <div id="hud-streak-badge" class="hidden px-2 py-0.5 rounded-full bg-[#111111] text-white font-display text-[10px] font-bold tracking-wider items-center gap-1 transition-transform duration-150">
+          <span class="text-[9px]">⚡</span>
+          <span id="hud-streak-value">x0</span>
+        </div>
+
+        <!-- 3 Minimalist Lives -->
+        <div id="hud-lives" class="flex items-center gap-1 px-2 py-1.5 rounded-full border-[1.5px] border-[#111111] bg-white" title="Remaining Lives">
+          <span class="life-dot w-1.5 h-1.5 rounded-full bg-[#111111] transition-all"></span>
+          <span class="life-dot w-1.5 h-1.5 rounded-full bg-[#111111] transition-all"></span>
+          <span class="life-dot w-1.5 h-1.5 rounded-full bg-[#111111] transition-all"></span>
+        </div>
+
+        <!-- BGM Toggle -->
+        <button id="game-music-toggle" title="Toggle Background Music (Keep ASMR SFX)" class="music-mode-btn h-8 px-2 rounded-full border-[1.5px] border-[#111111] bg-[#111111] text-white font-display text-[9px] font-bold tracking-wider uppercase flex items-center gap-1 transition-colors cursor-pointer">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+          </svg>
+          <span class="music-mode-label">BGM</span>
+        </button>
+
+        <!-- Sound Mute -->
+        <button id="game-sound-toggle" title="Mute / Unmute All" class="w-8 h-8 rounded-full border-[1.5px] border-[#111111] bg-white flex items-center justify-center hover:bg-[#111111] hover:text-white transition-colors cursor-pointer">
+          <svg class="sound-on-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
+          <svg class="sound-off-icon hidden" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Ultra-thin Progress Hairline -->
+    <div class="px-4 pb-2 bg-white">
+      <div class="w-full h-1 rounded-full bg-[#EFEFEF] overflow-hidden">
+        <div id="progress-fill" class="h-full bg-[#111111] rounded-full transition-all duration-300" style="width: 10%"></div>
+      </div>
+    </div>
+
+    <!-- Clean Target Word Strip (More vertical canvas room, sharper focus) -->
+    <div class="relative z-10 px-4 pb-2.5 bg-white">
+      <div id="target-word-bar" class="w-full py-2 px-2.5 rounded-2xl border-[1.5px] border-[#111111] bg-[#FAFAFA] flex items-center justify-center gap-1.5 min-h-[50px]">
+        <!-- Letter pills injected dynamically -->
+      </div>
+    </div>
+
+    <!-- Interactive Falling Tower / Word Slice Canvas -->
+    <main class="relative flex-1 w-full bg-white overflow-hidden">
+      <canvas id="slice-canvas"></canvas>
+
+      <!-- Instant Translation Toast Banner (Shown when a word is completed) -->
+      <div id="translation-toast" class="pointer-events-none opacity-0 scale-95 transition-all duration-150 absolute inset-x-0 top-1/3 -translate-y-1/2 z-10 flex flex-col items-center justify-center px-6 text-center">
+        <div class="px-5 py-2.5 rounded-2xl bg-[#111111] text-white border-[1.5px] border-[#111111] shadow-[0_14px_32px_rgba(0,0,0,0.12)]">
+          <div id="toast-en-word" class="font-display text-[10px] font-bold tracking-widest uppercase text-white/70">
+            SHADOW
+          </div>
+          <div id="toast-es-word" class="font-display text-lg font-bold tracking-tight text-white mt-0.5">
+            SOMBRA
+          </div>
+        </div>
+      </div>
+
+      <!-- Round Complete / Game Over Overlay -->
+      <div id="end-modal" class="hidden absolute inset-0 bg-white/95 backdrop-blur-[2px] z-20 flex flex-col items-center justify-center px-6 text-center">
+        <div id="modal-badge-icon" class="w-14 h-14 rounded-full border-[2.2px] border-[#111111] bg-white flex items-center justify-center mb-4">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </div>
+
+        <div id="modal-cat-tag" class="px-3 py-1 text-[10px] font-bold tracking-widest uppercase border-[1.5px] border-[#111111] rounded-full mb-3">
+          @PLAYER · MIDNIGHT MYSTERIES
+        </div>
+
+        <h2 id="modal-title" class="font-display text-2xl font-bold tracking-tight text-[#111111] mb-1">
+          COLLECTION CLEARED!
+        </h2>
+        <p id="modal-subtitle" class="text-xs text-[#666666] mb-4 max-w-[250px] leading-relaxed">
+          Lightning reflexes! All 10 words sliced cleanly.
+        </p>
+
+        <div class="flex items-center gap-2 mb-5">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F5F5F5] border border-[#E5E5E5]">
+            <span class="text-xs">⚡</span>
+            <span class="text-[10px] font-bold uppercase text-[#666666]">BEST STREAK:</span>
+            <span id="modal-best-streak" class="font-display text-xs font-bold text-[#111111]">x0</span>
+          </div>
+          <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F5F5F5] border border-[#E5E5E5]">
+            <span class="text-xs">🎯</span>
+            <span class="text-[10px] font-bold uppercase text-[#666666]">WORDS:</span>
+            <span id="modal-words-cleared" class="font-display text-xs font-bold text-[#111111]">10/10</span>
+          </div>
+        </div>
+
+        <div class="w-full max-w-[240px] flex flex-col gap-2.5">
+          <button id="modal-primary-btn" class="w-full py-3.5 bg-[#111111] text-white font-display text-xs font-bold tracking-wider uppercase rounded-full hover:scale-[1.02] active:scale-[0.98] transition-transform cursor-pointer">
+            NEXT COLLECTION →
+          </button>
+          <button id="modal-replay-btn" class="w-full py-3 bg-white text-[#111111] border-[1.5px] border-[#111111] font-display text-xs font-bold tracking-wider uppercase rounded-full hover:bg-[#F5F5F5] transition-colors cursor-pointer">
+            PLAY AGAIN ↺
+          </button>
+          <button id="modal-menu-btn" class="w-full py-2 text-xs font-semibold text-[#666666] hover:text-[#111111] transition-colors cursor-pointer">
+            All Collections
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    /**
+     * WORD SLICE — Falling Tower Reflex & Speed Game (9:16)
+     * - Minimalist #FFFFFF & #111111 aesthetic with 3D wireframe cubes
+     * - Touch/Tap OR Swipe-Slice across falling cubes to cut letters in sequence
+     * - Decoy trap cubes, progressive speed ramp, 3 lives, ASMR thock+marimba audio
+     * - Custom @PLAYER nickname, BGM + SFX toggle, Streak counter & Instant Spanish translation
+     */
+
+    // =========================================================================
+    // 1. 10 CURATED COLLECTIONS FROM "ENGLISH FOR EVERYONE: VOCABULARY BUILDER"
+    //    25 words per collection (250 words total) · 10 words per round
+    //    Non-repeating deck rotation so players experience all words across plays
+    //    Identical word bank in both NORMAL and HARD modes
+    // =========================================================================
+    const WORDS_PER_ROUND = 10;
+
+    const COLLECTIONS = [
+      {
+        id: "home",
+        name: "Home, Kitchen & Tools",
+        tagline: "Rooms, furniture & utensils",
+        words: [
+          { word: "BALCONY", es: "BALCÓN" },
+          { word: "ATTIC", es: "ÁTICO" },
+          { word: "BASEMENT", es: "SÓTANO" },
+          { word: "ARMCHAIR", es: "SILLÓN" },
+          { word: "WARDROBE", es: "ARMARIO" },
+          { word: "BOOKCASE", es: "ESTANTERÍA" },
+          { word: "CUSHION", es: "COJÍN" },
+          { word: "BATHTUB", es: "BAÑERA" },
+          { word: "FREEZER", es: "CONGELADOR" },
+          { word: "CABINET", es: "GABINETE" },
+          { word: "GRATER", es: "RALLADOR" },
+          { word: "PEELER", es: "PELADOR" },
+          { word: "SPATULA", es: "ESPÁTULA" },
+          { word: "LADLE", es: "CUCHARÓN" },
+          { word: "KETTLE", es: "TETERA" },
+          { word: "COLANDER", es: "COLADOR" },
+          { word: "BLENDER", es: "LICUADORA" },
+          { word: "BUCKET", es: "CUBETA" },
+          { word: "BROOM", es: "ESCOBA" },
+          { word: "DUSTPAN", es: "RECOGEDOR" },
+          { word: "BLEACH", es: "LEJÍA" },
+          { word: "HAMMER", es: "MARTILLO" },
+          { word: "LADDER", es: "ESCALERA" },
+          { word: "WRENCH", es: "LLAVE INGLESA" },
+          { word: "TROWEL", es: "PALETA" }
+        ]
+      },
+      {
+        id: "people",
+        name: "Body & Clothing",
+        tagline: "Anatomy, outfits & appearance",
+        words: [
+          { word: "FOREHEAD", es: "FRENTE" },
+          { word: "EYEBROW", es: "CEJA" },
+          { word: "SHOULDER", es: "HOMBRO" },
+          { word: "ELBOW", es: "CODO" },
+          { word: "STOMACH", es: "ESTÓMAGO" },
+          { word: "ANKLE", es: "TOBILLO" },
+          { word: "SLEEVE", es: "MANGA" },
+          { word: "COLLAR", es: "CUELLO DE CAMISA" },
+          { word: "BLOUSE", es: "BLUSA" },
+          { word: "JACKET", es: "CHAQUETA" },
+          { word: "RAINCOAT", es: "IMPERMEABLE" },
+          { word: "SWEATER", es: "SUÉTER" },
+          { word: "SCARF", es: "BUFANDA" },
+          { word: "GLOVES", es: "GUANTES" },
+          { word: "BRACELET", es: "PULSERA" },
+          { word: "NECKLACE", es: "COLLAR" },
+          { word: "EARRINGS", es: "ARETES" },
+          { word: "UMBRELLA", es: "PARAGUAS" },
+          { word: "PONYTAIL", es: "COLETA" },
+          { word: "FRECKLES", es: "PECAS" },
+          { word: "WRINKLES", es: "ARRUGAS" },
+          { word: "HANDSOME", es: "APUESTO" },
+          { word: "GENEROUS", es: "GENEROSO" },
+          { word: "PATIENT", es: "PACIENTE" },
+          { word: "POLITE", es: "EDUCADO" }
+        ]
+      },
+      {
+        id: "feelings",
+        name: "Emotions, Family & Childhood",
+        tagline: "Feelings, relatives & baby items",
+        words: [
+          { word: "CHEERFUL", es: "ALEGRE" },
+          { word: "GRATEFUL", es: "AGRADECIDO" },
+          { word: "CURIOUS", es: "CURIOSO" },
+          { word: "THRILLED", es: "EMOCIONADO" },
+          { word: "PROUD", es: "ORGULLOSO" },
+          { word: "ANXIOUS", es: "ANSIOSO" },
+          { word: "JEALOUS", es: "CELOSO" },
+          { word: "CONFUSED", es: "CONFUNDIDO" },
+          { word: "SERIOUS", es: "SERIO" },
+          { word: "RELAXED", es: "RELAJADO" },
+          { word: "COUSIN", es: "PRIMO" },
+          { word: "NEPHEW", es: "SOBRINO" },
+          { word: "NIECE", es: "SOBRINA" },
+          { word: "TODDLER", es: "NIÑO PEQUEÑO" },
+          { word: "HUSBAND", es: "ESPOSO" },
+          { word: "PARTNER", es: "PAREJA" },
+          { word: "WIDOW", es: "VIUDA" },
+          { word: "TRIPLETS", es: "TRILLIZOS" },
+          { word: "NURSERY", es: "GUARDERÍA" },
+          { word: "STROLLER", es: "CARRIOLA" },
+          { word: "PACIFIER", es: "CHUPETE" },
+          { word: "RATTLE", es: "SONAJERO" },
+          { word: "PUPPET", es: "TÍTERE" },
+          { word: "SEESAW", es: "SUBIBAJA" },
+          { word: "MARBLES", es: "CANICAS" }
+        ]
+      },
+      {
+        id: "education",
+        name: "School, Language & Law",
+        tagline: "Subjects, study & justice",
+        words: [
+          { word: "HISTORY", es: "HISTORIA" },
+          { word: "BIOLOGY", es: "BIOLOGÍA" },
+          { word: "PHYSICS", es: "FÍSICA" },
+          { word: "MEDICINE", es: "MEDICINA" },
+          { word: "ECONOMICS", es: "ECONOMÍA" },
+          { word: "DRAMA", es: "TEATRO" },
+          { word: "GEOLOGY", es: "GEOLOGÍA" },
+          { word: "LECTURE", es: "CONFERENCIA" },
+          { word: "DIPLOMA", es: "DIPLOMA" },
+          { word: "TEXTBOOK", es: "LIBRO DE TEXTO" },
+          { word: "SEMESTER", es: "SEMESTRE" },
+          { word: "GRADUATE", es: "GRADUARSE" },
+          { word: "FEEDBACK", es: "RETROALIMENTACIÓN" },
+          { word: "ACCENT", es: "ACENTO" },
+          { word: "FLUENT", es: "FLUIDO" },
+          { word: "GRAMMAR", es: "GRAMÁTICA" },
+          { word: "GOSSIP", es: "CHISME" },
+          { word: "FOLKLORE", es: "FOLCLORE" },
+          { word: "OMEN", es: "PRESAGIO" },
+          { word: "BURGLARY", es: "ROBO" },
+          { word: "FRAUD", es: "FRAUDE" },
+          { word: "LAWYER", es: "ABOGADO" },
+          { word: "JUDGE", es: "JUEZ" },
+          { word: "WITNESS", es: "TESTIGO" },
+          { word: "VERDICT", es: "VEREDICTO" }
+        ]
+      },
+      {
+        id: "food",
+        name: "Food, Drinks & Cooking",
+        tagline: "Ingredients, meals & dining",
+        words: [
+          { word: "SALMON", es: "SALMÓN" },
+          { word: "LOBSTER", es: "LANGOSTA" },
+          { word: "YOGURT", es: "YOGUR" },
+          { word: "APRICOT", es: "ALBARICOQUE" },
+          { word: "COCONUT", es: "COCO" },
+          { word: "PINEAPPLE", es: "PIÑA" },
+          { word: "AVOCADO", es: "AGUACATE" },
+          { word: "BROCCOLI", es: "BRÓCOLI" },
+          { word: "CUCUMBER", es: "PEPINO" },
+          { word: "MUSHROOM", es: "CHAMPIÑÓN" },
+          { word: "SPINACH", es: "ESPINACA" },
+          { word: "GARLIC", es: "AJO" },
+          { word: "BISCUIT", es: "GALLETA" },
+          { word: "PASTRY", es: "PASTELITO" },
+          { word: "CINNAMON", es: "CANELA" },
+          { word: "VINEGAR", es: "VINAGRE" },
+          { word: "MUSTARD", es: "MOSTAZA" },
+          { word: "SMOOTHIE", es: "BATIDO" },
+          { word: "LEMONADE", es: "LIMONADA" },
+          { word: "APPETIZER", es: "APERITIVO" },
+          { word: "DESSERT", es: "POSTRE" },
+          { word: "NAPKIN", es: "SERVILLETA" },
+          { word: "WAITER", es: "MESERO" },
+          { word: "RECIPE", es: "RECETA" },
+          { word: "SIMMER", es: "COCINAR A FUEGO LENTO" }
+        ]
+      },
+      {
+        id: "work",
+        name: "Jobs, Office & Finance",
+        tagline: "Careers, supplies & money",
+        words: [
+          { word: "ARCHITECT", es: "ARQUITECTO" },
+          { word: "SURGEON", es: "CIRUJANO" },
+          { word: "PLUMBER", es: "PLOMERO" },
+          { word: "ENGINEER", es: "INGENIERO" },
+          { word: "SALARY", es: "SALARIO" },
+          { word: "OVERTIME", es: "HORAS EXTRA" },
+          { word: "BONUS", es: "BONIFICACIÓN" },
+          { word: "PROMOTION", es: "ASCENSO" },
+          { word: "RETIRE", es: "JUBILARSE" },
+          { word: "INDUSTRY", es: "INDUSTRIA" },
+          { word: "STAPLER", es: "ENGRAPADORA" },
+          { word: "PRINTER", es: "IMPRESORA" },
+          { word: "ENVELOPE", es: "SOBRE" },
+          { word: "INVOICE", es: "FACTURA" },
+          { word: "RECEIPT", es: "RECIBO" },
+          { word: "MORTGAGE", es: "HIPOTECA" },
+          { word: "BUDGET", es: "PRESUPUESTO" },
+          { word: "CURRENCY", es: "MONEDA" },
+          { word: "AGENDA", es: "AGENDA" },
+          { word: "STRATEGY", es: "ESTRATEGIA" },
+          { word: "RESUME", es: "CURRÍCULUM" },
+          { word: "PORTFOLIO", es: "PORTAFOLIO" },
+          { word: "TEAMWORK", es: "TRABAJO EN EQUIPO" },
+          { word: "PUNCTUAL", es: "PUNTUAL" },
+          { word: "CREATIVE", es: "CREATIVO" }
+        ]
+      },
+      {
+        id: "travel",
+        name: "Travel, Transport & Beach",
+        tagline: "Vehicles, maps & vacations",
+        words: [
+          { word: "AIRPORT", es: "AEROPUERTO" },
+          { word: "BICYCLE", es: "BICICLETA" },
+          { word: "FERRY", es: "TRANSBORDADOR" },
+          { word: "PLATFORM", es: "ANDÉN" },
+          { word: "LUGGAGE", es: "EQUIPAJE" },
+          { word: "PASSPORT", es: "PASAPORTE" },
+          { word: "ENGINE", es: "MOTOR" },
+          { word: "HEADLIGHT", es: "FARO DELANTERO" },
+          { word: "SEATBELT", es: "CINTURÓN DE SEGURIDAD" },
+          { word: "HIGHWAY", es: "AUTOPISTA" },
+          { word: "COMPASS", es: "BRÚJULA" },
+          { word: "AVENUE", es: "AVENIDA" },
+          { word: "JUNCTION", es: "CRUCE" },
+          { word: "SUITCASE", es: "MALETA" },
+          { word: "HOSTEL", es: "HOSTAL" },
+          { word: "EXCURSION", es: "EXCURSIÓN" },
+          { word: "SOUVENIR", es: "RECUERDO" },
+          { word: "CAMPFIRE", es: "FOGATA" },
+          { word: "LANTERN", es: "LINTERNA" },
+          { word: "BACKPACK", es: "MOCHILA" },
+          { word: "SADDLE", es: "SILLÍN" },
+          { word: "SUNSCREEN", es: "PROTECTOR SOLAR" },
+          { word: "LIFEGUARD", es: "SALVAVIDAS" },
+          { word: "SURFING", es: "SURF" },
+          { word: "SEASHELL", es: "CONCHA MARINA" }
+        ]
+      },
+      {
+        id: "nature",
+        name: "Weather, Nature & Animals",
+        tagline: "Climate, landscapes & wildlife",
+        words: [
+          { word: "BLIZZARD", es: "VENTISCA" },
+          { word: "DROUGHT", es: "SEQUÍA" },
+          { word: "HURRICANE", es: "HURACÁN" },
+          { word: "RAINBOW", es: "ARCOÍRIS" },
+          { word: "THUNDER", es: "TRUENO" },
+          { word: "CANYON", es: "CAÑÓN" },
+          { word: "GLACIER", es: "GLACIAR" },
+          { word: "VOLCANO", es: "VOLCÁN" },
+          { word: "WATERFALL", es: "CASCADA" },
+          { word: "ISLAND", es: "ISLA" },
+          { word: "SOLAR", es: "SOLAR" },
+          { word: "RECYCLE", es: "RECICLAR" },
+          { word: "DONKEY", es: "BURRO" },
+          { word: "TORTOISE", es: "TORTUGA TERRESTRE" },
+          { word: "CHEETAH", es: "GUEPARDO" },
+          { word: "GIRAFFE", es: "JIRAFA" },
+          { word: "KANGAROO", es: "CANGURO" },
+          { word: "LEOPARD", es: "LEOPARDO" },
+          { word: "FLAMINGO", es: "FLAMENCO" },
+          { word: "PENGUIN", es: "PINGÜINO" },
+          { word: "PEACOCK", es: "PAVO REAL" },
+          { word: "BUTTERFLY", es: "MARIPOSA" },
+          { word: "DOLPHIN", es: "DELFÍN" },
+          { word: "OCTOPUS", es: "PULPO" },
+          { word: "JELLYFISH", es: "MEDUSA" }
+        ]
+      },
+      {
+        id: "culture",
+        name: "Sports, Music & Cinema",
+        tagline: "Athletics, arts & entertainment",
+        words: [
+          { word: "ORIGAMI", es: "ORIGAMI" },
+          { word: "POTTERY", es: "ALFARERÍA" },
+          { word: "ARCHERY", es: "TIRO CON ARCO" },
+          { word: "KAYAKING", es: "KAYAK" },
+          { word: "FENCING", es: "ESGRIMA" },
+          { word: "REFEREE", es: "ÁRBITRO" },
+          { word: "STADIUM", es: "ESTADIO" },
+          { word: "HELMET", es: "CASCO" },
+          { word: "RACKET", es: "RAQUETA" },
+          { word: "TROPHY", es: "TROFEO" },
+          { word: "NOVEL", es: "NOVELA" },
+          { word: "CHAPTER", es: "CAPÍTULO" },
+          { word: "COMIC", es: "CÓMIC" },
+          { word: "TRUMPET", es: "TROMPETA" },
+          { word: "VIOLIN", es: "VIOLÍN" },
+          { word: "ORCHESTRA", es: "ORQUESTA" },
+          { word: "CONCERT", es: "CONCIERTO" },
+          { word: "AUDIENCE", es: "AUDIENCIA" },
+          { word: "COSTUME", es: "VESTUARIO" },
+          { word: "DIRECTOR", es: "DIRECTOR" },
+          { word: "THRILLER", es: "SUSPENSO" },
+          { word: "CHANNEL", es: "CANAL" },
+          { word: "EPISODE", es: "EPISODIO" },
+          { word: "SUBTITLES", es: "SUBTÍTULOS" },
+          { word: "PREMIERE", es: "ESTRENO" }
+        ]
+      },
+      {
+        id: "health",
+        name: "Health, City & Technology",
+        tagline: "Medicine, places & devices",
+        words: [
+          { word: "HEADACHE", es: "DOLOR DE CABEZA" },
+          { word: "FEVER", es: "FIEBRE" },
+          { word: "ALLERGY", es: "ALERGIA" },
+          { word: "BANDAGE", es: "VENDAJE" },
+          { word: "PHARMACY", es: "FARMACIA" },
+          { word: "VITAMIN", es: "VITAMINA" },
+          { word: "PROTEIN", es: "PROTEÍNA" },
+          { word: "TREADMILL", es: "CINTA DE CORRER" },
+          { word: "STRETCH", es: "ESTIRAR" },
+          { word: "MASSAGE", es: "MASAJE" },
+          { word: "MUSEUM", es: "MUSEO" },
+          { word: "FOUNTAIN", es: "FUENTE" },
+          { word: "FACTORY", es: "FÁBRICA" },
+          { word: "BAKERY", es: "PANADERÍA" },
+          { word: "BARGAIN", es: "GANGA" },
+          { word: "CASHIER", es: "CAJERO" },
+          { word: "ESCALATOR", es: "ESCALERA MECÁNICA" },
+          { word: "CARNIVAL", es: "CARNAVAL" },
+          { word: "SUBURB", es: "SUBURBIO" },
+          { word: "KEYBOARD", es: "TECLADO" },
+          { word: "BATTERY", es: "BATERÍA" },
+          { word: "ROUTER", es: "ENRUTADOR" },
+          { word: "GADGET", es: "DISPOSITIVO" },
+          { word: "MAGNET", es: "IMÁN" },
+          { word: "MOLECULE", es: "MOLÉCULA" }
+        ]
+      }
+    ];
+
+    const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+    // =========================================================================
+    // 2. TACTILE ASMR AUDIO ENGINE + MELODIC CHILL-GROOVE BGM
+    // =========================================================================
+    class AsmrSliceAudio {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+        this.musicEnabled = true;
+        this.bgmTimer = null;
+        this.bgmStep = 0;
+
+        this.scale = [293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00];
+
+        // Nostalgic J-Pop / Soulful Waltz-Swing groove inspired by "Shinunoga E-Wa" (F#m)
+        // Progression: F#m7 -> Bm7 -> C#7(#9) -> F#m7 -> Dmaj7 -> C#7 -> F#m7 -> E6/C#7
+        this.bgmChords = [
+          [185.00, 220.00, 277.18, 329.63], // F#m7 (F#3, A3, C#4, E4)
+          [123.47, 185.00, 220.00, 293.66], // Bm7  (B2, F#3, A3, D4)
+          [138.59, 174.61, 246.94, 329.63], // C#7#9 (C#3, F3, B3, E4)
+          [185.00, 220.00, 277.18, 329.63], // F#m7 (F#3, A3, C#4, E4)
+          [146.83, 220.00, 277.18, 369.99], // Dmaj7 (D3, A3, C#4, F#4)
+          [138.59, 207.65, 246.94, 311.13], // C#7b9 (C#3, G#3, B3, D4)
+          [185.00, 220.00, 277.18, 329.63], // F#m7 (F#3, A3, C#4, E4)
+          [164.81, 207.65, 277.18, 329.63]  // E6 / C#m7 (E3, G#3, C#4, E4)
+        ];
+        this.bgmBass = [92.50, 123.47, 138.59, 92.50, 146.83, 138.59, 92.50, 82.41];
+        // Expressive chorus-inspired vocal/piano melody in F# minor (6/8 swing feel, 6 steps per bar)
+        this.bgmMelody = [
+          // Bar 1 (F#m7): rising soulful motif
+          554.37, 0, 659.25, 739.99, 659.25, 554.37,
+          // Bar 2 (Bm7): lyrical response
+          493.88, 0, 554.37, 659.25, 554.37, 493.88,
+          // Bar 3 (C#7): dramatic tension
+          440.00, 493.88, 554.37, 622.25, 554.37, 493.88,
+          // Bar 4 (F#m7): warm resolution
+          554.37, 0, 0, 440.00, 493.88, 554.37,
+          // Bar 5 (Dmaj7): soaring emotional peak
+          739.99, 0, 880.00, 830.61, 739.99, 659.25,
+          // Bar 6 (C#7): expressive turn
+          622.25, 0, 659.25, 739.99, 622.25, 554.37,
+          // Bar 7 (F#m7): nostalgic descent
+          554.37, 493.88, 440.00, 369.99, 440.00, 493.88,
+          // Bar 8 (E6 -> turnaround)
+          554.37, 0, 493.88, 440.00, 369.99, 0
+        ];
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === "suspended") {
+          this.ctx.resume();
+        }
+        if (this.enabled && this.musicEnabled && !this.bgmTimer) {
+          this.startMusic();
+        }
+      }
+
+      toggle() {
+        this.enabled = !this.enabled;
+        if (!this.enabled) {
+          this.stopMusic();
+        } else if (this.musicEnabled) {
+          this.init();
+          this.startMusic();
+        }
+        return this.enabled;
+      }
+
+      toggleMusic() {
+        this.musicEnabled = !this.musicEnabled;
+        if (this.musicEnabled && this.enabled) {
+          this.init();
+          this.startMusic();
+        } else {
+          this.stopMusic();
+        }
+        return this.musicEnabled;
+      }
+
+      startMusic() {
+        if (this.bgmTimer || !this.enabled || !this.musicEnabled) return;
+        this.playMusicStep();
+        // 6/8 soulful swing tempo (~195ms per eighth-note triplet subdivision)
+        this.bgmTimer = setInterval(() => this.playMusicStep(), 195);
+      }
+
+      stopMusic() {
+        if (this.bgmTimer) {
+          clearInterval(this.bgmTimer);
+          this.bgmTimer = null;
+        }
+      }
+
+      playMusicStep() {
+        if (!this.enabled || !this.musicEnabled || !this.ctx || this.ctx.state === "suspended") return;
+        const now = this.ctx.currentTime;
+        const step = this.bgmStep++;
+        const barStep = step % 6; // 6/8 waltz-swing groove (1-2-3, 4-5-6)
+        const barIndex = Math.floor(step / 6) % this.bgmChords.length;
+
+        // Soft vintage kick on beat 1 (barStep 0) and pickup on beat 6 (barStep 5)
+        if (barStep === 0 || barStep === 5) {
+          const kick = this.ctx.createOscillator();
+          const kGain = this.ctx.createGain();
+          kick.type = "sine";
+          kick.frequency.setValueAtTime(96, now);
+          kick.frequency.exponentialRampToValueAtTime(40, now + 0.1);
+
+          kGain.gain.setValueAtTime(0.001, now);
+          kGain.gain.linearRampToValueAtTime(barStep === 0 ? 0.046 : 0.024, now + 0.01);
+          kGain.gain.exponentialRampToValueAtTime(0.0005, now + 0.14);
+
+          kick.connect(kGain);
+          kGain.connect(this.ctx.destination);
+          kick.start(now);
+          kick.stop(now + 0.15);
+        }
+
+        // Brushed snare / rim click on the backbeat (beat 4 -> barStep 3)
+        if (barStep === 3) {
+          const rim = this.ctx.createOscillator();
+          const rGain = this.ctx.createGain();
+          rim.type = "triangle";
+          rim.frequency.setValueAtTime(780, now);
+          rim.frequency.exponentialRampToValueAtTime(240, now + 0.045);
+
+          rGain.gain.setValueAtTime(0.0005, now);
+          rGain.gain.linearRampToValueAtTime(0.022, now + 0.005);
+          rGain.gain.exponentialRampToValueAtTime(0.0004, now + 0.065);
+
+          rim.connect(rGain);
+          rGain.connect(this.ctx.destination);
+          rim.start(now);
+          rim.stop(now + 0.07);
+        }
+
+        // Walking / root-fifth soulful bassline (beats 1, 3, 4)
+        if (barStep === 0 || barStep === 2 || barStep === 3) {
+          const bassRoot = this.bgmBass[barIndex];
+          const bassFreq = barStep === 2 ? bassRoot * 1.498 : bassRoot; // Root -> 5th
+          const bass = this.ctx.createOscillator();
+          const bGain = this.ctx.createGain();
+          bass.type = "sine";
+          bass.frequency.setValueAtTime(bassFreq, now);
+
+          bGain.gain.setValueAtTime(0.0005, now);
+          bGain.gain.linearRampToValueAtTime(barStep === 0 ? 0.042 : 0.028, now + 0.02);
+          bGain.gain.exponentialRampToValueAtTime(0.0005, now + 0.36);
+
+          bass.connect(bGain);
+          bGain.connect(this.ctx.destination);
+          bass.start(now);
+          bass.stop(now + 0.38);
+        }
+
+        // Warm vintage Rhodes / Grand Piano chord stabs in 6/8 waltz pulse (beat 1 & beat 4)
+        if (barStep === 0 || barStep === 3) {
+          const chord = this.bgmChords[barIndex];
+          const isAccent = barStep === 0;
+          chord.forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = idx === 0 ? "triangle" : "sine";
+            osc.frequency.setValueAtTime(freq, now);
+
+            const peak = isAccent ? 0.015 : 0.010;
+            const dur = isAccent ? 0.56 : 0.45;
+            gain.gain.setValueAtTime(0.0005, now);
+            gain.gain.linearRampToValueAtTime(peak, now + 0.025);
+            gain.gain.exponentialRampToValueAtTime(0.0004, now + dur);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + dur + 0.04);
+          });
+        }
+
+        // Expressive Showa-era / Fujii Kaze style piano-vocal lead melody
+        const melFreq = this.bgmMelody[step % this.bgmMelody.length];
+        if (melFreq > 0) {
+          const osc = this.ctx.createOscillator();
+          const overtone = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(melFreq, now);
+
+          // Subtle warm octave shimmer for grand-piano richness
+          overtone.type = "sine";
+          overtone.frequency.setValueAtTime(melFreq * 2, now);
+
+          gain.gain.setValueAtTime(0.0005, now);
+          gain.gain.linearRampToValueAtTime(0.026, now + 0.018);
+          gain.gain.exponentialRampToValueAtTime(0.0004, now + 0.36);
+
+          const overGain = this.ctx.createGain();
+          overGain.gain.setValueAtTime(0.18, now);
+
+          osc.connect(gain);
+          overtone.connect(overGain);
+          overGain.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          osc.start(now);
+          overtone.start(now);
+          osc.stop(now + 0.38);
+          overtone.stop(now + 0.38);
+        }
+      }
+
+      playMusicStep() {
+        if (!this.enabled || !this.musicEnabled || !this.ctx || this.ctx.state === "suspended") return;
+        const now = this.ctx.currentTime;
+        const step = this.bgmStep++;
+        const barIndex = Math.floor(step / 8) % this.bgmChords.length;
+
+        // Warm sub-kick
+        if (step % 8 === 0 || step % 8 === 3 || step % 8 === 4) {
+          const kick = this.ctx.createOscillator();
+          const kGain = this.ctx.createGain();
+          kick.type = "sine";
+          kick.frequency.setValueAtTime(100, now);
+          kick.frequency.exponentialRampToValueAtTime(42, now + 0.09);
+
+          kGain.gain.setValueAtTime(0.001, now);
+          kGain.gain.linearRampToValueAtTime(step % 8 === 3 ? 0.032 : 0.048, now + 0.008);
+          kGain.gain.exponentialRampToValueAtTime(0.0005, now + 0.13);
+
+          kick.connect(kGain);
+          kGain.connect(this.ctx.destination);
+          kick.start(now);
+          kick.stop(now + 0.14);
+        }
+
+        // Rimshot / shaker tick
+        if (step % 8 === 2 || step % 8 === 6) {
+          const rim = this.ctx.createOscillator();
+          const rGain = this.ctx.createGain();
+          rim.type = "triangle";
+          rim.frequency.setValueAtTime(920, now);
+          rim.frequency.exponentialRampToValueAtTime(320, now + 0.03);
+
+          rGain.gain.setValueAtTime(0.0005, now);
+          rGain.gain.linearRampToValueAtTime(0.015, now + 0.004);
+          rGain.gain.exponentialRampToValueAtTime(0.0004, now + 0.045);
+
+          rim.connect(rGain);
+          rGain.connect(this.ctx.destination);
+          rim.start(now);
+          rim.stop(now + 0.05);
+        }
+
+        // Bassline
+        if (step % 4 === 0) {
+          const bassRoot = this.bgmBass[barIndex];
+          const bassFreq = step % 8 === 4 ? bassRoot * 1.5 : bassRoot;
+          const bass = this.ctx.createOscillator();
+          const bGain = this.ctx.createGain();
+          bass.type = "sine";
+          bass.frequency.setValueAtTime(bassFreq, now);
+
+          bGain.gain.setValueAtTime(0.0005, now);
+          bGain.gain.linearRampToValueAtTime(0.035, now + 0.02);
+          bGain.gain.exponentialRampToValueAtTime(0.0005, now + 0.44);
+
+          bass.connect(bGain);
+          bGain.connect(this.ctx.destination);
+          bass.start(now);
+          bass.stop(now + 0.46);
+        }
+
+        // Electric-piano chord pad
+        if (step % 8 === 0) {
+          const chord = this.bgmChords[barIndex];
+          chord.forEach((freq) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now);
+
+            gain.gain.setValueAtTime(0.0005, now);
+            gain.gain.linearRampToValueAtTime(0.013, now + 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.0004, now + 0.8);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.85);
+          });
+        }
+
+        // Kalimba melody
+        const melFreq = this.bgmMelody[step % this.bgmMelody.length];
+        if (melFreq > 0) {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(melFreq, now);
+
+          gain.gain.setValueAtTime(0.0005, now);
+          gain.gain.linearRampToValueAtTime(0.022, now + 0.014);
+          gain.gain.exponentialRampToValueAtTime(0.0004, now + 0.3);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.32);
+        }
+      }
+
+      /**
+       * Crisp ASMR Slice + Wooden Thock + Marimba Pop
+       */
+      playSliceHit(stepIndex = 0) {
+        if (!this.enabled) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const freq = this.scale[stepIndex % this.scale.length];
+
+        // 1. Tactile wooden "thock"
+        const thock = this.ctx.createOscillator();
+        const tGain = this.ctx.createGain();
+        thock.type = "triangle";
+        thock.frequency.setValueAtTime(210, now);
+        thock.frequency.exponentialRampToValueAtTime(65, now + 0.045);
+
+        tGain.gain.setValueAtTime(0.001, now);
+        tGain.gain.linearRampToValueAtTime(0.25, now + 0.005);
+        tGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.055);
+
+        thock.connect(tGain);
+        tGain.connect(this.ctx.destination);
+        thock.start(now);
+        thock.stop(now + 0.06);
+
+        // 2. Crisp ascending marimba pop
+        const pop = this.ctx.createOscillator();
+        const pGain = this.ctx.createGain();
+        pop.type = "sine";
+        pop.frequency.setValueAtTime(freq, now);
+        pop.frequency.exponentialRampToValueAtTime(freq * 1.02, now + 0.035);
+
+        pGain.gain.setValueAtTime(0.001, now);
+        pGain.gain.linearRampToValueAtTime(0.22, now + 0.01);
+        pGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.24);
+
+        pop.connect(pGain);
+        pGain.connect(this.ctx.destination);
+        pop.start(now);
+        pop.stop(now + 0.25);
+      }
+
+      playWordClear() {
+        if (!this.enabled) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const notes = [587.33, 739.99, 880.00, 1174.66];
+        notes.forEach((f, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sine";
+          const t = now + idx * 0.038;
+          osc.frequency.setValueAtTime(f, t);
+
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.15, t + 0.014);
+          gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.42);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.45);
+        });
+      }
+
+      playTrapOrMiss() {
+        if (!this.enabled) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(140, now);
+        osc.frequency.exponentialRampToValueAtTime(58, now + 0.18);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.16, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.2);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.22);
+      }
+    }
+
+    const audio = new AsmrSliceAudio();
+
+    function triggerHaptic(pattern = 15) {
+      try {
+        if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+          navigator.vibrate(pattern);
+        }
+      } catch (_) {}
+    }
+
+    // =========================================================================
+    // 3. DOM REFERENCES & GAME STATE
+    // =========================================================================
+    const phoneStage = document.getElementById("phone-stage");
+    const menuScreen = document.getElementById("menu-screen");
+    const nicknameInput = document.getElementById("nickname-input");
+    const menuNicknameBadge = document.getElementById("menu-nickname-badge");
+    const playerHudPill = document.getElementById("player-hud-pill");
+
+    const categoryListEl = document.getElementById("category-list");
+    const startGameBtn = document.getElementById("start-game-btn");
+    const backToMenuBtn = document.getElementById("back-to-menu-btn");
+
+    // Vocabulary Glossary Elements
+    const vocabScreen = document.getElementById("vocab-screen");
+    const openVocabBtn = document.getElementById("open-vocab-btn");
+    const closeVocabBtn = document.getElementById("close-vocab-btn");
+    const menuVocabCount = document.getElementById("menu-vocab-count");
+    const vocabPercentBadge = document.getElementById("vocab-percent-badge");
+    const vocabUnlockedNum = document.getElementById("vocab-unlocked-num");
+    const vocabTotalNum = document.getElementById("vocab-total-num");
+    const vocabRemainingNum = document.getElementById("vocab-remaining-num");
+    const vocabProgressBar = document.getElementById("vocab-progress-bar");
+    const vocabSearchInput = document.getElementById("vocab-search-input");
+    const vocabCategoryFilter = document.getElementById("vocab-category-filter");
+    const vocabListContainer = document.getElementById("vocab-list-container");
+
+    const hudCatTitle = document.getElementById("hud-cat-title");
+    const hudWordProgress = document.getElementById("hud-word-progress");
+    const hudModeTag = document.getElementById("hud-mode-tag");
+    const hudSpeedBadge = document.getElementById("hud-speed-badge");
+    const startBtnLabel = document.getElementById("start-btn-label");
+    const modeButtons = document.querySelectorAll(".mode-btn");
+    const progressFill = document.getElementById("progress-fill");
+    const hudStreakBadge = document.getElementById("hud-streak-badge");
+    const hudStreakValue = document.getElementById("hud-streak-value");
+    const lifeDots = document.querySelectorAll(".life-dot");
+
+    const targetWordBar = document.getElementById("target-word-bar");
+    const canvas = document.getElementById("slice-canvas");
+    const ctx = canvas.getContext("2d");
+
+    const translationToast = document.getElementById("translation-toast");
+    const toastEnWord = document.getElementById("toast-en-word");
+    const toastEsWord = document.getElementById("toast-es-word");
+
+    const endModal = document.getElementById("end-modal");
+    const modalBadgeIcon = document.getElementById("modal-badge-icon");
+    const modalCatTag = document.getElementById("modal-cat-tag");
+    const modalTitle = document.getElementById("modal-title");
+    const modalSubtitle = document.getElementById("modal-subtitle");
+    const modalBestStreak = document.getElementById("modal-best-streak");
+    const modalWordsCleared = document.getElementById("modal-words-cleared");
+    const modalPrimaryBtn = document.getElementById("modal-primary-btn");
+    const modalReplayBtn = document.getElementById("modal-replay-btn");
+    const modalMenuBtn = document.getElementById("modal-menu-btn");
+
+    const LANE_COUNT = 3;
+    let viewW = 420;
+    let viewH = 540;
+
+    let state = {
+      nickname: "PLAYER",
+      gameMode: "normal",  // "normal" (no life lost on missed falling cubes) | "hard" (lose life on missed target cubes)
+      selectedCategoryId: COLLECTIONS[0].id,
+      seenWordsByCategory: {}, // Tracks played words per category so replays serve unseen words first
+      unlockedWords: new Set(), // Tracks all words sliced/completed by the player
+      roundWords: [],
+      wordIndex: 0,
+      letterIndex: 0,      // Next character index to slice in current word
+      lives: 3,
+      streak: 0,
+      bestStreak: 0,
+      isPlaying: false,
+      isWordPause: false,
+      fallingCubes: [],    // Active falling 3D wireframe cubes
+      slicedHalves: [],    // Cubes split in half flying outward
+      shockwaves: [],      // Crisp expanding ring pulses on slice
+      particles: [],       // Minimalist geometric sparks
+      slashTrail: [],      // Touch/mouse swipe blade trail
+      isPointerDown: false,
+      spawnTimer: 0,
+      lastSpawnedChar: "",
+      consecutiveDecoys: 0,
+      screenShake: 0,
+      dangerFlash: 0,
+      pulseTime: 0,
+      lastTime: 0
+    };
+
+    function sanitizeNickname(raw) {
+      const cleaned = (raw || "").trim().replace(/^@+/, "").toUpperCase();
+      return cleaned.length > 0 ? cleaned.slice(0, 16) : "PLAYER";
+    }
+
+    const STORAGE_KEY_UNLOCKED = "word_slice_unlocked_v1";
+
+    function loadUnlockedWords() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_UNLOCKED);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) {
+            state.unlockedWords = new Set(parsed);
+          }
+        }
+      } catch (_) {}
+    }
+
+    function saveUnlockedWords() {
+      try {
+        localStorage.setItem(STORAGE_KEY_UNLOCKED, JSON.stringify([...state.unlockedWords]));
+      } catch (_) {}
+    }
+
+    function getTotalBankCount() {
+      return COLLECTIONS.reduce((acc, col) => acc + col.words.length, 0);
+    }
+
+    function syncVocabStatsUI() {
+      const total = getTotalBankCount();
+      const unlocked = state.unlockedWords.size;
+      const remaining = Math.max(0, total - unlocked);
+      const pct = total > 0 ? Math.round((unlocked / total) * 100) : 0;
+
+      if (menuVocabCount) menuVocabCount.textContent = `${unlocked}/${total}`;
+      if (vocabUnlockedNum) vocabUnlockedNum.textContent = unlocked;
+      if (vocabTotalNum) vocabTotalNum.textContent = total;
+      if (vocabRemainingNum) vocabRemainingNum.textContent = remaining;
+      if (vocabPercentBadge) vocabPercentBadge.textContent = `${pct}%`;
+      if (vocabProgressBar) vocabProgressBar.style.width = `${pct}%`;
+    }
+
+    function populateVocabFilter() {
+      if (!vocabCategoryFilter) return;
+      vocabCategoryFilter.innerHTML = `<option value="all">ALL TOPICS</option>`;
+      COLLECTIONS.forEach((col) => {
+        const opt = document.createElement("option");
+        opt.value = col.id;
+        opt.textContent = col.name.toUpperCase();
+        vocabCategoryFilter.appendChild(opt);
+      });
+    }
+
+    function renderVocabGlossary() {
+      if (!vocabListContainer) return;
+      syncVocabStatsUI();
+
+      const query = (vocabSearchInput?.value || "").trim().toUpperCase();
+      const filterCat = vocabCategoryFilter?.value || "all";
+
+      const entries = [];
+      COLLECTIONS.forEach((col) => {
+        if (filterCat !== "all" && col.id !== filterCat) return;
+        col.words.forEach((item) => {
+          const isUnlocked = state.unlockedWords.has(item.word);
+          if (query) {
+            const matchEn = item.word.includes(query);
+            const matchEs = isUnlocked && item.es.toUpperCase().includes(query);
+            if (!matchEn && !matchEs) return;
+          }
+          entries.push({
+            word: item.word,
+            es: item.es,
+            categoryName: col.name,
+            unlocked: isUnlocked
+          });
+        });
+      });
+
+      // Show unlocked words first, then remaining locked words
+      entries.sort((a, b) => Number(b.unlocked) - Number(a.unlocked));
+
+      vocabListContainer.innerHTML = "";
+
+      if (entries.length === 0) {
+        vocabListContainer.innerHTML = `
+          <div class="py-10 text-center text-xs text-[#888888]">
+            No se encontraron palabras con ese filtro.
+          </div>
+        `;
+        return;
+      }
+
+      entries.forEach((item) => {
+        const row = document.createElement("div");
+        if (item.unlocked) {
+          row.className = "px-3.5 py-2.5 rounded-xl border-[1.5px] border-[#111111] bg-white flex items-center justify-between gap-2 shrink-0";
+          row.innerHTML = `
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="font-display text-xs font-bold tracking-wide text-[#111111]">${item.word}</span>
+                <span class="text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded bg-[#F2F2F2] text-[#666666] truncate">${item.categoryName}</span>
+              </div>
+              <div class="text-[11px] font-medium text-[#444444] mt-0.5">${item.es}</div>
+            </div>
+            <div class="w-5 h-5 rounded-full bg-[#111111] text-white flex items-center justify-center shrink-0" title="Desbloqueada">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
+          `;
+        } else {
+          const maskedWord = item.word[0] + " •".repeat(item.word.length - 1);
+          row.className = "px-3.5 py-2 rounded-xl border-[1.5px] border-[#EAEAEA] bg-[#FAFAFA] flex items-center justify-between gap-2 shrink-0 opacity-75";
+          row.innerHTML = `
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="font-display text-xs font-bold tracking-widest text-[#888888]">${maskedWord}</span>
+                <span class="text-[9px] uppercase text-[#999999] truncate">${item.categoryName}</span>
+              </div>
+              <div class="text-[10px] text-[#999999] mt-0.5">Por desbloquear (${item.word.length} letras)</div>
+            </div>
+            <div class="w-5 h-5 rounded-full border border-[#CCCCCC] text-[#999999] flex items-center justify-center shrink-0" title="Bloqueada">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+            </div>
+          `;
+        }
+        vocabListContainer.appendChild(row);
+      });
+    }
+
+    function openVocabGlossary() {
+      audio.init();
+      audio.playSliceHit(3);
+      triggerHaptic(12);
+      vocabSearchInput.value = "";
+      renderVocabGlossary();
+      vocabScreen.classList.remove("hidden");
+    }
+
+    function closeVocabGlossary() {
+      audio.init();
+      audio.playSliceHit(1);
+      vocabScreen.classList.add("hidden");
+      syncVocabStatsUI();
+    }
+
+    function syncNicknameUI() {
+      state.nickname = sanitizeNickname(nicknameInput.value);
+      const formatted = `@${state.nickname}`;
+      menuNicknameBadge.textContent = formatted;
+    }
+
+    nicknameInput.addEventListener("input", syncNicknameUI);
+
+    function setGameMode(mode) {
+      state.gameMode = mode === "hard" ? "hard" : "normal";
+      modeButtons.forEach((btn) => {
+        const isActive = btn.dataset.mode === state.gameMode;
+        if (isActive) {
+          btn.classList.remove("bg-transparent", "text-[#111111]");
+          btn.classList.add("bg-[#111111]", "text-white");
+        } else {
+          btn.classList.remove("bg-[#111111]", "text-white");
+          btn.classList.add("bg-transparent", "text-[#111111]");
+        }
+      });
+      if (startBtnLabel) {
+        startBtnLabel.textContent = state.gameMode === "hard" ? "PLAY HARD MODE" : "PLAY NORMAL MODE";
+      }
+    }
+
+    modeButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        audio.init();
+        audio.playSliceHit(3);
+        triggerHaptic(12);
+        setGameMode(btn.dataset.mode);
+      });
+    });
+
+    function getCurrentCollection() {
+      return COLLECTIONS.find(c => c.id === state.selectedCategoryId) || COLLECTIONS[0];
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /**
+     * Draws 10 words from the selected collection's 25-word bank, prioritizing
+     * words the player hasn't played yet in this collection so replaying cycles
+     * cleanly through all 25 words regardless of Normal or Hard mode.
+     */
+    function drawRoundWordsForCollection(col) {
+      if (!state.seenWordsByCategory[col.id]) {
+        state.seenWordsByCategory[col.id] = new Set();
+      }
+      const seenSet = state.seenWordsByCategory[col.id];
+      const unseen = col.words.filter((item) => !seenSet.has(item.word));
+
+      let picked = [];
+      if (unseen.length >= WORDS_PER_ROUND) {
+        picked = shuffleArray(unseen).slice(0, WORDS_PER_ROUND);
+      } else {
+        // Take all remaining unseen words, reset the cycle, and fill up to 10 without duplicates
+        picked = shuffleArray(unseen);
+        const pickedSet = new Set(picked.map((item) => item.word));
+        seenSet.clear();
+        const remainingPool = shuffleArray(col.words.filter((item) => !pickedSet.has(item.word)));
+        picked = picked.concat(remainingPool.slice(0, WORDS_PER_ROUND - picked.length));
+      }
+
+      picked.forEach((item) => seenSet.add(item.word));
+      return shuffleArray(picked);
+    }
+
+    // =========================================================================
+    // 4. MENU RENDERING & COLLECTION SELECTION
+    // =========================================================================
+    function renderCategoryMenu() {
+      categoryListEl.innerHTML = "";
+      COLLECTIONS.forEach((cat) => {
+        const isSelected = cat.id === state.selectedCategoryId;
+        const seenCount = state.seenWordsByCategory[cat.id] ? state.seenWordsByCategory[cat.id].size : 0;
+        const progressBadge = seenCount > 0 ? ` · ${seenCount}/${cat.words.length} seen` : ` · ${cat.words.length} words`;
+
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = isSelected
+          ? "w-full px-3.5 py-2 rounded-2xl border-[1.8px] border-[#111111] bg-[#111111] text-white flex items-center justify-between text-left transition-all cursor-pointer shrink-0"
+          : "w-full px-3.5 py-2 rounded-2xl border-[1.5px] border-[#E5E5E5] bg-white text-[#111111] hover:border-[#111111] flex items-center justify-between text-left transition-all cursor-pointer shrink-0";
+
+        card.innerHTML = `
+          <div class="min-w-0 pr-2">
+            <div class="font-display text-[13px] font-bold leading-snug truncate">${cat.name}</div>
+            <div class="text-[10px] ${isSelected ? "text-white/75" : "text-[#666666]"} truncate">${cat.tagline}${progressBadge}</div>
+          </div>
+          <div class="w-5 h-5 rounded-full border-[1.5px] ${isSelected ? "border-white bg-white text-[#111111]" : "border-[#CCCCCC] text-transparent"} flex items-center justify-center shrink-0">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+        `;
+
+        card.addEventListener("click", () => {
+          audio.init();
+          audio.playSliceHit(2);
+          triggerHaptic(12);
+          state.selectedCategoryId = cat.id;
+          renderCategoryMenu();
+        });
+
+        categoryListEl.appendChild(card);
+      });
+    }
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      viewW = Math.max(280, rect.width);
+      viewH = Math.max(320, rect.height);
+      canvas.width = Math.round(viewW * dpr);
+      canvas.height = Math.round(viewH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener("resize", () => {
+      resizeCanvas();
+      if (state.isPlaying) renderTargetWordBar();
+    });
+
+    // =========================================================================
+    // 5. GAME FLOW & TARGET WORD BAR
+    // =========================================================================
+    function getSpeedMultiplier() {
+      // Energetic base pace (1.4x) that ramps briskly with word progress + streak
+      const wordFactor = state.wordIndex * 0.085;
+      const streakFactor = Math.min(state.streak, 35) * 0.022;
+      return 1.4 + wordFactor + streakFactor;
+    }
+
+    /**
+     * Pre-fills 3 staggered cubes immediately so action starts at second 0
+     */
+    function prewarmCascade() {
+      const entry = state.roundWords[state.wordIndex];
+      if (!entry) return;
+      const firstChar = entry.word[0];
+      const secondChar = entry.word[1] || firstChar;
+
+      // Spawn the first target cube mid-upper screen for instant tap!
+      spawnFallingCube({ forcedChar: firstChar, forcedLane: 1, initialY: viewH * 0.16 });
+      // Spawn a decoy in left lane higher up
+      let decoy = ALPHABET[Math.floor(Math.random() * ALPHABET.length)];
+      while (decoy === firstChar || decoy === secondChar) {
+        decoy = ALPHABET[Math.floor(Math.random() * ALPHABET.length)];
+      }
+      spawnFallingCube({ forcedChar: decoy, forcedLane: 0, initialY: viewH * 0.02 });
+      // Spawn second letter ready right above top edge
+      spawnFallingCube({ forcedChar: secondChar, forcedLane: 2, initialY: -54 });
+      state.spawnTimer = 0.28;
+    }
+
+    function startRound() {
+      syncNicknameUI();
+      audio.init();
+      audio.playSliceHit(4);
+      triggerHaptic(18);
+
+      const col = getCurrentCollection();
+      state.roundWords = drawRoundWordsForCollection(col);
+      state.wordIndex = 0;
+      state.letterIndex = 0;
+      state.lives = 3;
+      state.streak = 0;
+      state.bestStreak = 0;
+      state.isPlaying = true;
+      state.isWordPause = false;
+      state.fallingCubes = [];
+      state.slicedHalves = [];
+      state.shockwaves = [];
+      state.particles = [];
+      state.slashTrail = [];
+      state.spawnTimer = 0.05;
+      state.consecutiveDecoys = 0;
+      state.screenShake = 0;
+      state.dangerFlash = 0;
+
+      translationToast.classList.add("opacity-0", "scale-95");
+      translationToast.classList.remove("opacity-100", "scale-100");
+
+      menuScreen.classList.add("hidden");
+      endModal.classList.add("hidden");
+
+      resizeCanvas();
+      updateHUD();
+      renderTargetWordBar();
+      prewarmCascade();
+    }
+
+    function openMenu() {
+      state.isPlaying = false;
+      endModal.classList.add("hidden");
+      vocabScreen.classList.add("hidden");
+      menuScreen.classList.remove("hidden");
+      syncVocabStatsUI();
+      renderCategoryMenu();
+    }
+
+    function updateHUD() {
+      const col = getCurrentCollection();
+      hudCatTitle.textContent = col.name;
+      hudWordProgress.textContent = `${Math.min(state.wordIndex + 1, state.roundWords.length)}/${state.roundWords.length}`;
+      if (hudModeTag) hudModeTag.textContent = state.gameMode.toUpperCase();
+      hudSpeedBadge.textContent = `${getSpeedMultiplier().toFixed(1)}x`;
+
+      const pct = Math.round(((state.wordIndex + 1) / state.roundWords.length) * 100);
+      progressFill.style.width = `${pct}%`;
+
+      // Lives dots
+      lifeDots.forEach((dot, i) => {
+        if (i < state.lives) {
+          dot.classList.remove("bg-transparent", "border", "border-[#CCCCCC]");
+          dot.classList.add("bg-[#111111]");
+        } else {
+          dot.classList.remove("bg-[#111111]");
+          dot.classList.add("bg-transparent", "border", "border-[#CCCCCC]");
+        }
+      });
+
+      // Streak pill
+      if (state.streak >= 2) {
+        hudStreakBadge.classList.remove("hidden");
+        hudStreakBadge.classList.add("inline-flex");
+        hudStreakValue.textContent = `x${state.streak}`;
+      } else {
+        hudStreakBadge.classList.add("hidden");
+        hudStreakBadge.classList.remove("inline-flex");
+      }
+    }
+
+    function pulseStreakPill() {
+      if (state.streak >= 2) {
+        hudStreakBadge.style.transform = "scale(1.18)";
+        setTimeout(() => {
+          hudStreakBadge.style.transform = "scale(1)";
+        }, 110);
+      }
+    }
+
+    function renderTargetWordBar() {
+      const entry = state.roundWords[state.wordIndex];
+      if (!entry) return;
+      const letters = entry.word.split("");
+
+      const stageWidth = phoneStage ? phoneStage.getBoundingClientRect().width : Math.min(window.innerWidth, 420);
+      const usableW = Math.max(240, stageWidth - 56);
+      const gap = 5;
+      const pillSize = Math.max(28, Math.min(38, Math.floor((usableW - (letters.length - 1) * gap) / letters.length)));
+      const fontSize = Math.max(13, Math.round(pillSize * 0.48));
+
+      targetWordBar.innerHTML = "";
+      letters.forEach((ch, idx) => {
+        const pill = document.createElement("div");
+        pill.style.width = `${pillSize}px`;
+        pill.style.height = `${pillSize}px`;
+        pill.style.fontSize = `${fontSize}px`;
+
+        if (idx < state.letterIndex) {
+          // Already sliced!
+          pill.className = "rounded-xl bg-[#111111] text-white font-display font-bold flex items-center justify-center transition-all";
+        } else if (idx === state.letterIndex) {
+          // Active target letter to slice next
+          pill.className = "rounded-xl border-[2px] border-[#111111] bg-white text-[#111111] font-display font-bold flex items-center justify-center shadow-[2px_3px_0_#111111] scale-105 transition-all";
+        } else {
+          // Upcoming letters
+          pill.className = "rounded-xl border-[1.5px] border-[#E2E2E2] bg-white text-[#999999] font-display font-bold flex items-center justify-center transition-all";
+        }
+
+        pill.textContent = ch;
+        targetWordBar.appendChild(pill);
+      });
+    }
+
+    // =========================================================================
+    // 6. FALLING CUBES SPAWNER & SLICE / TAP COLLISION
+    // =========================================================================
+    function getNeededChar() {
+      const entry = state.roundWords[state.wordIndex];
+      if (!entry) return "A";
+      return entry.word[state.letterIndex] || entry.word[0];
+    }
+
+    function getUpcomingChar() {
+      const entry = state.roundWords[state.wordIndex];
+      if (!entry) return "A";
+      return entry.word[state.letterIndex + 1] || entry.word[state.letterIndex];
+    }
+
+    function spawnFallingCube(opts = {}) {
+      const needed = getNeededChar();
+      const upcoming = getUpcomingChar();
+      const cubeSize = Math.max(54, Math.min(68, Math.floor(viewW / 5.3)));
+      const laneWidth = viewW / LANE_COUNT;
+
+      let lane = opts.forcedLane;
+      if (lane === undefined) {
+        const availableLanes = [];
+        for (let l = 0; l < LANE_COUNT; l++) {
+          const tooClose = state.fallingCubes.some(c => c.lane === l && c.y < cubeSize * 1.15);
+          if (!tooClose) availableLanes.push(l);
+        }
+        if (availableLanes.length === 0) return;
+        lane = availableLanes[Math.floor(Math.random() * availableLanes.length)];
+      }
+
+      let charToSpawn = opts.forcedChar;
+      if (!charToSpawn) {
+        const hasNeededOnScreen = state.fallingCubes.some(c => c.char === needed && c.y < viewH * 0.78);
+        if (!hasNeededOnScreen) {
+          charToSpawn = needed;
+          state.consecutiveDecoys = 0;
+        } else if (state.consecutiveDecoys < 2 && Math.random() < 0.52) {
+          let decoy = ALPHABET[Math.floor(Math.random() * ALPHABET.length)];
+          while (decoy === needed) {
+            decoy = ALPHABET[Math.floor(Math.random() * ALPHABET.length)];
+          }
+          charToSpawn = decoy;
+          state.consecutiveDecoys++;
+        } else {
+          // Spawn either the current needed letter or pre-stage the next letter in sequence!
+          charToSpawn = Math.random() < 0.55 ? needed : upcoming;
+          state.consecutiveDecoys = 0;
+        }
+      }
+
+      const speedMult = getSpeedMultiplier();
+      const baseFallSpeed = (185 + Math.random() * 35) * speedMult;
+
+      state.fallingCubes.push({
+        id: Math.random(),
+        char: charToSpawn,
+        lane,
+        size: cubeSize,
+        x: lane * laneWidth + (laneWidth - cubeSize) * 0.5,
+        y: opts.initialY !== undefined ? opts.initialY : -cubeSize - 8,
+        vy: baseFallSpeed,
+        wobblePhase: Math.random() * Math.PI * 2,
+        hitAnim: 0
+      });
+    }
+
+    function getDangerLineY() {
+      return viewH - 28;
+    }
+
+    function sliceCubeAtPoint(px, py) {
+      if (!state.isPlaying || state.isWordPause) return;
+
+      // Generous touch hit-box padding (+16px) for ultra-responsive fast thumb play
+      const pad = 16;
+      for (let i = state.fallingCubes.length - 1; i >= 0; i--) {
+        const c = state.fallingCubes[i];
+        if (
+          px >= c.x - pad &&
+          px <= c.x + c.size + pad &&
+          py >= c.y - pad &&
+          py <= c.y + c.size + pad
+        ) {
+          handleCubeTouched(i);
+          return;
+        }
+      }
+    }
+
+    function handleCubeTouched(index) {
+      const cube = state.fallingCubes[index];
+      if (!cube) return;
+
+      const needed = getNeededChar();
+
+      if (cube.char === needed) {
+        // --- CORRECT SLICE! ---
+        state.fallingCubes.splice(index, 1);
+
+        state.streak++;
+        if (state.streak > state.bestStreak) {
+          state.bestStreak = state.streak;
+        }
+
+        audio.playSliceHit(state.letterIndex);
+        triggerHaptic(14);
+
+        const cx = cube.x + cube.size * 0.5;
+        const cy = cube.y + cube.size * 0.5;
+
+        // Split cube into two flying halves + shockwave ring + particles
+        spawnSlicedHalves(cube);
+        spawnShockwave(cx, cy, cube.size * 0.45);
+        spawnImpactParticles(cx, cy);
+
+        state.screenShake = state.streak >= 5 ? 0.09 : 0.04;
+
+        state.letterIndex++;
+        updateHUD();
+        pulseStreakPill();
+        renderTargetWordBar();
+
+        const currentEntry = state.roundWords[state.wordIndex];
+        if (state.letterIndex >= currentEntry.word.length) {
+          onWordCompleted(currentEntry);
+        } else {
+          // Immediately trigger next spawn check so there is zero dead air
+          state.spawnTimer = Math.min(state.spawnTimer, 0.08);
+        }
+      } else {
+        // --- WRONG DECOY CUBE TOUCHED ---
+        state.fallingCubes.splice(index, 1);
+        spawnSlicedHalves(cube);
+        penalizeMistake();
+      }
+    }
+
+    function penalizeMistake() {
+      state.streak = 0;
+      state.lives = Math.max(0, state.lives - 1);
+      state.dangerFlash = 0.28;
+      state.screenShake = 0.16;
+
+      audio.playTrapOrMiss();
+      triggerHaptic([35, 30, 35]);
+      updateHUD();
+
+      if (state.lives <= 0) {
+        endGame(false);
+      }
+    }
+
+    function onWordCompleted(entry) {
+      state.isWordPause = true;
+      audio.playWordClear();
+      triggerHaptic([20, 30, 25]);
+
+      // Unlock word in persistent vocabulary glossary
+      if (entry && entry.word && !state.unlockedWords.has(entry.word)) {
+        state.unlockedWords.add(entry.word);
+        saveUnlockedWords();
+        syncVocabStatsUI();
+      }
+
+      // Clear remaining falling cubes into burst particles
+      state.fallingCubes.forEach(c => {
+        spawnImpactParticles(c.x + c.size * 0.5, c.y + c.size * 0.5);
+      });
+      state.fallingCubes = [];
+
+      // Show Quick Spanish Translation
+      toastEnWord.textContent = entry.word;
+      toastEsWord.textContent = entry.es;
+      translationToast.classList.remove("opacity-0", "scale-95");
+      translationToast.classList.add("opacity-100", "scale-100");
+
+      setTimeout(() => {
+        translationToast.classList.add("opacity-0", "scale-95");
+        translationToast.classList.remove("opacity-100", "scale-100");
+
+        if (!state.isPlaying) return;
+
+        if (state.wordIndex + 1 < state.roundWords.length) {
+          state.wordIndex++;
+          state.letterIndex = 0;
+          state.isWordPause = false;
+          updateHUD();
+          renderTargetWordBar();
+          prewarmCascade();
+        } else {
+          endGame(true);
+        }
+      }, 540);
+    }
+
+    function endGame(isVictory) {
+      state.isPlaying = false;
+      state.isWordPause = false;
+
+      const col = getCurrentCollection();
+      modalCatTag.textContent = `@${state.nickname} · ${col.name.toUpperCase()} · ${state.gameMode.toUpperCase()}`;
+      modalBestStreak.textContent = `x${state.bestStreak}`;
+
+      const clearedCount = isVictory ? state.roundWords.length : state.wordIndex;
+      modalWordsCleared.textContent = `${clearedCount}/${state.roundWords.length}`;
+
+      if (isVictory) {
+        modalBadgeIcon.innerHTML = `
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        `;
+        modalTitle.textContent = "TOWER SLICED!";
+        modalSubtitle.textContent = "All 10 words sliced cleanly at high speed.";
+        modalPrimaryBtn.textContent = "NEXT COLLECTION →";
+      } else {
+        modalBadgeIcon.innerHTML = `
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        `;
+        modalTitle.textContent = "TOWER OVERFLOW!";
+        modalSubtitle.textContent = state.gameMode === "hard"
+          ? "A target cube slipped past or a decoy was sliced."
+          : "Too many wrong decoy cubes were sliced.";
+        modalPrimaryBtn.textContent = "TRY AGAIN ↺";
+      }
+
+      modalPrimaryBtn.dataset.victory = isVictory ? "1" : "0";
+      endModal.classList.remove("hidden");
+    }
+
+    // =========================================================================
+    // 7. VISUAL EFFECTS & 3D WIREFRAME CUBE RENDERING
+    // =========================================================================
+    function spawnShockwave(x, y, startRadius) {
+      state.shockwaves.push({
+        x,
+        y,
+        r: startRadius * 0.5,
+        maxR: startRadius * 2.1,
+        alpha: 0.65
+      });
+    }
+
+    function spawnSlicedHalves(cube) {
+      const cx = cube.x + cube.size * 0.5;
+      const cy = cube.y + cube.size * 0.5;
+
+      // Left half
+      state.slicedHalves.push({
+        char: cube.char,
+        size: cube.size,
+        x: cx,
+        y: cy,
+        vx: -210 - Math.random() * 70,
+        vy: -140,
+        rot: 0,
+        vRot: -5.2,
+        side: -1,
+        alpha: 1
+      });
+
+      // Right half
+      state.slicedHalves.push({
+        char: cube.char,
+        size: cube.size,
+        x: cx,
+        y: cy,
+        vx: 210 + Math.random() * 70,
+        vy: -140,
+        rot: 0,
+        vRot: 5.2,
+        side: 1,
+        alpha: 1
+      });
+    }
+
+    function spawnImpactParticles(cx, cy) {
+      for (let i = 0; i < 10; i++) {
+        const angle = (Math.PI * 2 * i) / 10 + Math.random() * 0.3;
+        const speed = 135 + Math.random() * 165;
+        state.particles.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          len: 6 + Math.random() * 7,
+          angle,
+          alpha: 1
+        });
+      }
+    }
+
+    function drawRoundedRectPath(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, w * 0.25, h * 0.25);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + w - radius, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+      ctx.lineTo(x + w, y + h - radius);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+      ctx.lineTo(x + radius, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+    }
+
+    function drawFallingCube(cube, isNeeded) {
+      const { char, size } = cube;
+      const depthX = size * 0.18;
+      const depthY = -size * 0.14;
+      const cornerR = size * 0.16;
+
+      const wobbleX = Math.sin(state.pulseTime * 4 + cube.wobblePhase) * 2.2;
+      const x = cube.x + wobbleX;
+      const y = cube.y;
+
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      // 1. 3D Isometric Shell (Top + Right faces)
+      ctx.fillStyle = "#FFFFFF";
+      ctx.strokeStyle = "#111111";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(x + cornerR * 0.45, y + 1);
+      ctx.lineTo(x + depthX + cornerR * 0.45, y + depthY);
+      ctx.lineTo(x + size + depthX - cornerR * 0.35, y + depthY);
+      ctx.quadraticCurveTo(
+        x + size + depthX,
+        y + depthY,
+        x + size + depthX,
+        y + depthY + cornerR * 0.45
+      );
+      ctx.lineTo(x + size + depthX, y + size + depthY - cornerR * 0.45);
+      ctx.lineTo(x + size - 1, y + size - cornerR * 0.45);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Top-right corner ridge
+      ctx.beginPath();
+      ctx.moveTo(x + size - cornerR * 0.3, y + cornerR * 0.3);
+      ctx.lineTo(x + size + depthX - cornerR * 0.25, y + depthY + cornerR * 0.25);
+      ctx.stroke();
+
+      // 2. Front Face (Uniform white wireframe cube so the player spots the right letter mentally)
+      ctx.fillStyle = "#FFFFFF";
+      ctx.strokeStyle = "#111111";
+      ctx.lineWidth = 2.0;
+      drawRoundedRectPath(ctx, x, y, size, size, cornerR);
+      ctx.fill();
+      ctx.stroke();
+
+      // 3. Letter inside cube
+      ctx.fillStyle = "#111111";
+      ctx.font = `700 ${Math.round(size * 0.48)}px "Space Grotesk", sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(char, x + size * 0.5, y + size * 0.5 + 1);
+
+      ctx.restore();
+    }
+
+    function drawSlicedHalf(h) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, h.alpha);
+      ctx.translate(h.x, h.y);
+      ctx.rotate(h.rot);
+
+      const halfW = h.size * 0.46;
+      const height = h.size;
+      const offsetX = h.side < 0 ? -halfW : 0;
+
+      ctx.fillStyle = "#111111";
+      ctx.strokeStyle = "#111111";
+      ctx.lineWidth = 1.8;
+      drawRoundedRectPath(ctx, offsetX, -height * 0.5, halfW, height, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 8. MAIN ANIMATION LOOP
+    // =========================================================================
+    function updateAndRender(timestamp) {
+      if (!state.lastTime) state.lastTime = timestamp;
+      const dt = Math.min((timestamp - state.lastTime) / 1000, 0.05);
+      state.lastTime = timestamp;
+      state.pulseTime += dt;
+
+      // Clear background
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(0, 0, viewW, viewH);
+
+      ctx.save();
+      if (state.screenShake > 0) {
+        state.screenShake = Math.max(0, state.screenShake - dt);
+        const mag = state.screenShake * 28;
+        ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+      }
+
+      if (state.isPlaying) {
+        const dangerY = getDangerLineY();
+        const laneW = viewW / LANE_COUNT;
+
+        // Subtle watermark of player's @NICKNAME in center canvas for sleek branding
+        ctx.save();
+        ctx.fillStyle = "#F5F5F5";
+        ctx.font = `700 ${Math.round(viewW * 0.08)}px "Space Grotesk", sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(`@${state.nickname}`, viewW * 0.5, viewH * 0.52);
+        ctx.restore();
+
+        // Subtle vertical lane dividers
+        ctx.save();
+        ctx.strokeStyle = "#F3F3F3";
+        ctx.lineWidth = 1;
+        for (let l = 1; l < LANE_COUNT; l++) {
+          ctx.beginPath();
+          ctx.moveTo(l * laneW, 6);
+          ctx.lineTo(l * laneW, dangerY);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Danger Line at bottom
+        ctx.save();
+        ctx.strokeStyle = state.dangerFlash > 0 ? "#111111" : "#D4D4D4";
+        ctx.lineWidth = state.dangerFlash > 0 ? 3 : 1.5;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(16, dangerY);
+        ctx.lineTo(viewW - 16, dangerY);
+        ctx.stroke();
+        ctx.restore();
+
+        if (state.dangerFlash > 0) {
+          state.dangerFlash = Math.max(0, state.dangerFlash - dt);
+        }
+
+        // Spawn falling cubes at brisk, high-engagement cadence
+        if (!state.isWordPause) {
+          state.spawnTimer -= dt;
+          if (state.spawnTimer <= 0) {
+            spawnFallingCube();
+            const speedMult = getSpeedMultiplier();
+            state.spawnTimer = Math.max(0.28, 0.62 / speedMult);
+          }
+        }
+
+        // Update & draw falling cubes
+        const neededChar = getNeededChar();
+        for (let i = state.fallingCubes.length - 1; i >= 0; i--) {
+          const c = state.fallingCubes[i];
+          c.y += c.vy * dt;
+
+          // Check if cube crossed bottom danger line
+          if (c.y + c.size >= dangerY) {
+            state.fallingCubes.splice(i, 1);
+            // In HARD mode, letting a needed target letter slip past costs a life; in NORMAL mode it simply recycles
+            if (state.gameMode === "hard" && c.char === neededChar && !state.isWordPause) {
+              penalizeMistake();
+            }
+            continue;
+          }
+
+          drawFallingCube(c, c.char === neededChar);
+        }
+
+        // Update & draw expanding shockwaves
+        for (let i = state.shockwaves.length - 1; i >= 0; i--) {
+          const sw = state.shockwaves[i];
+          sw.r += (sw.maxR - sw.r) * Math.min(1, dt * 14);
+          sw.alpha -= dt * 3.2;
+          if (sw.alpha <= 0) {
+            state.shockwaves.splice(i, 1);
+          } else {
+            ctx.save();
+            ctx.globalAlpha = sw.alpha;
+            ctx.strokeStyle = "#111111";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        // Update & draw sliced halves
+        for (let i = state.slicedHalves.length - 1; i >= 0; i--) {
+          const h = state.slicedHalves[i];
+          h.x += h.vx * dt;
+          h.vy += 740 * dt;
+          h.y += h.vy * dt;
+          h.rot += h.vRot * dt;
+          h.alpha -= dt * 2.6;
+
+          if (h.alpha <= 0) {
+            state.slicedHalves.splice(i, 1);
+          } else {
+            drawSlicedHalf(h);
+          }
+        }
+
+        // Update & draw geometric particles
+        ctx.save();
+        ctx.strokeStyle = "#111111";
+        ctx.lineWidth = 1.8;
+        ctx.lineCap = "round";
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const p = state.particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.alpha -= dt * 2.8;
+          if (p.alpha <= 0) {
+            state.particles.splice(i, 1);
+          } else {
+            ctx.globalAlpha = p.alpha;
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p.x - Math.cos(p.angle) * p.len, p.y - Math.sin(p.angle) * p.len);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+
+        // Update & draw swipe slash trail
+        for (let i = state.slashTrail.length - 1; i >= 0; i--) {
+          state.slashTrail[i].life -= dt * 5.5;
+          if (state.slashTrail[i].life <= 0) {
+            state.slashTrail.splice(i, 1);
+          }
+        }
+        if (state.slashTrail.length >= 2) {
+          ctx.save();
+          ctx.strokeStyle = "#111111";
+          ctx.lineCap = "round";
+          for (let i = 1; i < state.slashTrail.length; i++) {
+            const p0 = state.slashTrail[i - 1];
+            const p1 = state.slashTrail[i];
+            ctx.globalAlpha = Math.max(0, p1.life);
+            ctx.lineWidth = Math.max(1.5, p1.life * 5);
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.lineTo(p1.x, p1.y);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+      }
+
+      ctx.restore();
+      requestAnimationFrame(updateAndRender);
+    }
+
+    // =========================================================================
+    // 9. POINTER (TAP & SWIPE SLICE) + UI CONTROLS
+    // =========================================================================
+    function getCanvasCoords(e) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top
+      };
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      if (!state.isPlaying) return;
+      audio.init();
+      state.isPointerDown = true;
+      const pt = getCanvasCoords(e);
+      state.slashTrail.push({ x: pt.x, y: pt.y, life: 1 });
+      sliceCubeAtPoint(pt.x, pt.y);
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+      if (!state.isPointerDown || !state.isPlaying) return;
+      const pt = getCanvasCoords(e);
+      state.slashTrail.push({ x: pt.x, y: pt.y, life: 1 });
+      sliceCubeAtPoint(pt.x, pt.y);
+    });
+
+    window.addEventListener("pointerup", () => {
+      state.isPointerDown = false;
+    });
+
+    // Buttons
+    startGameBtn.addEventListener("click", startRound);
+    backToMenuBtn.addEventListener("click", openMenu);
+    modalMenuBtn.addEventListener("click", openMenu);
+    modalReplayBtn.addEventListener("click", startRound);
+
+    if (openVocabBtn) openVocabBtn.addEventListener("click", openVocabGlossary);
+    if (closeVocabBtn) closeVocabBtn.addEventListener("click", closeVocabGlossary);
+    if (vocabSearchInput) vocabSearchInput.addEventListener("input", renderVocabGlossary);
+    if (vocabCategoryFilter) vocabCategoryFilter.addEventListener("change", renderVocabGlossary);
+
+    modalPrimaryBtn.addEventListener("click", () => {
+      if (modalPrimaryBtn.dataset.victory === "1") {
+        const idx = COLLECTIONS.findIndex(c => c.id === state.selectedCategoryId);
+        state.selectedCategoryId = COLLECTIONS[(idx + 1) % COLLECTIONS.length].id;
+      }
+      startRound();
+    });
+
+    // Sound Mute Toggle
+    [document.getElementById("menu-sound-toggle"), document.getElementById("game-sound-toggle")].forEach(btn => {
+      if (!btn) return;
+      btn.addEventListener("click", () => {
+        const isOn = audio.toggle();
+        document.querySelectorAll(".sound-on-icon").forEach(el => el.classList.toggle("hidden", !isOn));
+        document.querySelectorAll(".sound-off-icon").forEach(el => el.classList.toggle("hidden", isOn));
+      });
+    });
+
+    // Music Mode Toggle (BGM + SFX vs SFX ONLY)
+    document.querySelectorAll(".music-mode-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const isMusicOn = audio.toggleMusic();
+        document.querySelectorAll(".music-mode-btn").forEach(b => {
+          const label = b.querySelector(".music-mode-label");
+          const isMenuBtn = b.id === "menu-music-toggle";
+          if (isMusicOn) {
+            b.classList.remove("bg-white", "text-[#111111]");
+            b.classList.add("bg-[#111111]", "text-white");
+            if (label) label.textContent = isMenuBtn ? "BGM + SFX" : "BGM";
+          } else {
+            b.classList.remove("bg-[#111111]", "text-white");
+            b.classList.add("bg-white", "text-[#111111]");
+            if (label) label.textContent = "SFX ONLY";
+          }
+        });
+      });
+    });
+
+    // Fullscreen Toggle
+    document.querySelectorAll(".fullscreen-toggle-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const isFs = Boolean(document.fullscreenElement || document.body.classList.contains("pseudo-fullscreen"));
+        if (isFs) {
+          if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+          document.body.classList.remove("pseudo-fullscreen");
+        } else {
+          const el = document.documentElement;
+          if (el.requestFullscreen) {
+            el.requestFullscreen().catch(() => document.body.classList.add("pseudo-fullscreen"));
+          } else {
+            document.body.classList.add("pseudo-fullscreen");
+          }
+        }
+        setTimeout(() => {
+          const active = Boolean(document.fullscreenElement || document.body.classList.contains("pseudo-fullscreen"));
+          document.querySelectorAll(".fs-enter-icon").forEach(el => el.classList.toggle("hidden", active));
+          document.querySelectorAll(".fs-exit-icon").forEach(el => el.classList.toggle("hidden", !active));
+          resizeCanvas();
+        }, 80);
+      });
+    });
+
+    window.onload = function () {
+      loadUnlockedWords();
+      populateVocabFilter();
+      syncVocabStatsUI();
+      syncNicknameUI();
+      renderCategoryMenu();
+      resizeCanvas();
+      requestAnimationFrame(updateAndRender);
+    };
+  </script>
+
+  <script>
+    // ---- App wrapper extras (Android / installed PWA) ----
+    (function () {
+      var isNative = !!(window.Capacitor && (window.Capacitor.isNativePlatform ? window.Capacitor.isNativePlatform() : true));
+      var isStandalone = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches;
+
+      // The app already runs full screen: hide the fullscreen buttons
+      if (isNative || isStandalone) {
+        document.querySelectorAll(".fullscreen-toggle-btn").forEach(function (el) { el.style.display = "none"; });
+      }
+
+      // Pause music when the app goes to the background, resume when it returns
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden) {
+          audio.stopMusic();
+          if (audio.ctx && audio.ctx.state === "running") audio.ctx.suspend();
+        } else if (audio.ctx && audio.enabled) {
+          audio.ctx.resume();
+          if (audio.musicEnabled) audio.startMusic();
+        }
+      });
+
+      // Offline support for the web/PWA version (not needed inside the native app)
+      if (!isNative && "serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("sw.js").catch(function () {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
